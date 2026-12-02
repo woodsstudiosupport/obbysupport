@@ -1,0 +1,56 @@
+name: Build Obsidian Core
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'board/**'
+      - '.github/workflows/build-core.yml'
+permissions:
+  contents: read
+concurrency:
+  group: obsidian-core
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Record source revision
+        run: git rev-parse HEAD
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git wget curl cpio unzip rsync file bc bzip2 gzip perl python3 tar xz-utils patch sed make gcc g++ libncurses-dev qemu-system-x86
+      - name: Compile kernel and filesystem
+        run: bash scripts/build.sh
+      - name: Boot test
+        run: |
+          set +e
+          timeout 180 bash scripts/run-qemu.sh > boot.log 2>&1
+          result=$?
+          set -e
+          cat boot.log
+          test "$result" -eq 124
+          grep -q 'obsidian login:' boot.log
+      - name: Upload boot log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: obsidian-boot-log
+          path: boot.log
+          if-no-files-found: ignore
+      - name: Upload validated VM images
+        uses: actions/upload-artifact@v4
+        with:
+          name: obsidian-core-x86_64
+          path: |
+            work/buildroot/output/images/bzImage
+            work/buildroot/output/images/rootfs.ext2
+          if-no-files-found: error
+          retention-days: 7
