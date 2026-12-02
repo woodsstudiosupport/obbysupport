@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "architecture": "x86_64",
+  "firmware": "UEFI",
+  "partitionTable": "GPT",
+  "minimumDiskGiB": 32,
+  "partitions": [
+    {
+      "name": "OBSIDIAN_EFI",
+      "sizeMiB": 512,
+      "filesystem": "vfat"
+    },
+    {
+      "name": "OBSIDIAN_A",
+      "sizeMiB": 8192,
+      "filesystem": "ext4"
+    },
+    {
+      "name": "OBSIDIAN_B",
+      "sizeMiB": 8192,
+      "filesystem": "ext4"
+    },
+    {
+      "name": "OBSIDIAN_RECOVERY",
+      "sizeMiB": 2048,
+      "filesystem": "ext4"
+    },
+    {
+      "name": "OBSIDIAN_DATA",
+      "size": "remaining",
+      "container": "LUKS2",
+      "filesystem": "ext4"
+    }
+  ],
+  "status": "proposed; not applied by installer"
+}
