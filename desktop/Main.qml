@@ -50,6 +50,7 @@ ApplicationWindow {
         height: 48; radius: 16; color: "#dd171a23"
         RowLayout {
             anchors.fill: parent; anchors.margins: 12
+            Image { source: "file:///usr/share/obsidian/icons/com.woodsstudio.clover.splash.png"; Layout.preferredWidth: 28; Layout.preferredHeight: 28; fillMode: Image.PreserveAspectFit }
             Label { text: "OBSIDIAN"; color: "white"; font.bold: true; font.letterSpacing: 3 }
             Item { Layout.fillWidth: true }
             Label { text: shell.clock; color: "white" }
@@ -126,7 +127,8 @@ ApplicationWindow {
             Repeater {
                 model: ["Apps", "Files", "Store", "Settings"]
                 Button { required property string modelData; text: modelData
-                    icon.source: modelData === "Files" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.finder.png" : modelData === "Store" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.appstore.png" : ""
+                    icon.source: modelData === "Files" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.files.png" : modelData === "Settings" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.preferences.png" : modelData === "Apps" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.dashboard.dock.png" : ""
+                    icon.width: 32; icon.height: 32
                     icon.color: "transparent"
                     onClicked: shell.panel = shell.panel === modelData ? "" : modelData }
             }
