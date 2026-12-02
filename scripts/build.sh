@@ -32,6 +32,7 @@ if [ ! -f "$OUT/.config" ]; then
   } >> "$OUT/.config"
   if [ "$PROFILE" = graphics ]; then
     cat "$ROOT/buildroot-external/configs/graphics.fragment" >> "$OUT/.config"
+    cat "$ROOT/buildroot-external/configs/live.fragment" >> "$OUT/.config"
   fi
   brmake olddefconfig
 fi
