@@ -28,7 +28,7 @@ Then build:
 bash scripts/build.sh
 ```
 
-Outputs appear in `work/buildroot/output/images/`. The first milestone is a serial-console boot to the Obsidian login prompt, **not** the final graphics shell. To test in QEMU after building:
+Outputs appear in `work/output-console/images/`. The first milestone is a serial-console boot to the Obsidian login prompt, **not** the final graphics shell. To test in QEMU after building:
 
 ```bash
 bash scripts/run-qemu.sh
@@ -49,3 +49,7 @@ See `docs/ROADMAP.md` for the implementation plan and honest completion criteria
 This repository does not include a disk installer. Encryption, signed updates and recovery are **planned**, not implemented. Virtual-machine testing is required before hardware testing.
 
 © Woods Studio. Third-party components retain their own licenses.
+
+### Experimental graphical profile
+
+Run `PROFILE=graphics bash scripts/build.sh` to attempt the separate graphical build. Its configuration is provisional; graphical startup is not yet wired into init. The default console profile remains supported by the existing QEMU launcher. Existing output directories may require a clean rebuild when configuration changes.
