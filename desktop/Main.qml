@@ -71,7 +71,7 @@ ApplicationWindow {
             anchors.fill: parent; anchors.margins: 24
             Label { text: shell.panel; color: "white"; font.pixelSize: 26 }
             Label {
-                visible: shell.panel !== "Notifications" && shell.panel !== "Monitor"
+                visible: shell.panel !== "Notifications" && shell.panel !== "Monitor" && shell.panel !== "Hardware"
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#c4cbd9"
                 text: shell.panel === "System" || shell.panel === "Settings" ? "Host: " + (shell.stats.hostname || "Unavailable") + "\nKernel: " + (shell.stats.kernel || "Unavailable") + "\nMemory available: " + shell.gib(shell.stats.MemAvailable) + " / " + shell.gib(shell.stats.MemTotal) + "\nRoot storage free: " + shell.gib(shell.stats.diskAvailable) + " / " + shell.gib(shell.stats.diskTotal) + "\nNetwork interfaces: " + shell.interfaces.map(function(n) { return n.name + (n.running ? " (running)" : " (inactive)") }).join(", ") : shell.panel === "Store" ? "Browse the live Clover Store catalogue." : shell.launchStatus
             }
@@ -81,6 +81,15 @@ ApplicationWindow {
             Button { visible: shell.panel === "Store"; text: "Open Clover Store"; onClicked: { nativeStore.show(); nativeStore.raise(); shell.panel = "" } }
             Switch { visible: shell.panel === "Settings"; text: "Compact dock"; checked: preferences.compactDock; onToggled: preferences.compactDock = checked }
             Button { visible: shell.panel === "System" || shell.panel === "Apps"; text: "System Monitor"; onClicked: shell.panel = "Monitor" }
+            Button { visible: shell.panel === "System" || shell.panel === "Settings"; text: "Hardware"; onClicked: shell.panel = "Hardware" }
+            ScrollView {
+                visible: shell.panel === "Hardware"
+                Layout.fillWidth: true; Layout.fillHeight: true
+                Label {
+                    width: parent.width; wrapMode: Text.Wrap; color: "#d1d6e0"; textFormat: Text.PlainText
+                    text: "BATTERIES\n" + ((shell.stats.batteries || []).map(b => b.name + ": " + (b.capacity < 0 ? "Unknown" : b.capacity + "%") + " " + b.status).join("\n") || "None detected") + "\n\nTHERMAL SENSORS\n" + ((shell.stats.temperatures || []).map(t => t.name + ": " + t.celsius.toFixed(1) + " °C").join("\n") || "None detected") + "\n\nDISPLAYS\n" + ((shell.stats.displays || []).map(d => d.name + ": " + d.width + " × " + d.height + " @ " + d.refresh.toFixed(1) + " Hz").join("\n") || "None detected") + "\n\nMOUNTED FILESYSTEMS\n" + ((shell.stats.volumes || []).map(v => v.path + ": " + shell.gib(v.available) + " free").join("\n") || "None detected")
+                }
+            }
             ColumnLayout {
                 visible: shell.panel === "Monitor"
                 Layout.fillWidth: true
@@ -105,7 +114,7 @@ ApplicationWindow {
                 ScrollBar.vertical: ScrollBar {}
             }
             Button { visible: shell.panel === "Notifications" && notices.count > 0; text: "Clear all"; onClicked: notices.clear() }
-            Item { visible: shell.panel !== "Notifications"; Layout.fillHeight: true }
+            Item { visible: shell.panel !== "Notifications" && shell.panel !== "Hardware"; Layout.fillHeight: true }
             Button { text: "Close"; onClicked: shell.panel = "" }
         }
     }
