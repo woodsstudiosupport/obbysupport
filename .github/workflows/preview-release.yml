@@ -22,7 +22,7 @@ jobs:
           git checkout --detach FETCH_HEAD
       - name: Host dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential git wget cpio unzip rsync bc file libncurses-dev bison flex libssl-dev python3 qemu-system-x86 grub-pc-bin grub-efi-amd64-bin xorriso mtools ovmf
-      - name: Source checks
+      - name: Validate source and artwork
         run: bash scripts/check-release.sh
       - name: Build graphics system
         run: PROFILE=graphics JOBS=2 bash scripts/build.sh
