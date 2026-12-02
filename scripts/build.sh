@@ -16,9 +16,15 @@ fi
 cd "$SOURCE"
 if [ ! -f .config ]; then
   make qemu_x86_64_defconfig
-  ./utils/config --set-str BR2_TARGET_GENERIC_HOSTNAME obsidian
-  ./utils/config --set-str BR2_TARGET_GENERIC_ISSUE "Clover Splash Obsidian Developer Preview 0.1.0"
-  ./utils/config --set-str BR2_ROOTFS_OVERLAY "$ROOT/board/obsidian/x86_64/rootfs-overlay"
+  # Override upstream QEMU defaults without depending on nonstandard config tools.
+  sed -i -e '/^BR2_TARGET_GENERIC_HOSTNAME=/d' \
+         -e '/^BR2_TARGET_GENERIC_ISSUE=/d' \
+         -e '/^BR2_ROOTFS_OVERLAY=/d' .config
+  {
+    printf 'BR2_TARGET_GENERIC_HOSTNAME="obsidian"\n'
+    printf 'BR2_TARGET_GENERIC_ISSUE="Clover Splash Obsidian Developer Preview 0.1.0"\n'
+    printf 'BR2_ROOTFS_OVERLAY="%s"\n' "$ROOT/board/obsidian/x86_64/rootfs-overlay"
+  } >> .config
   make olddefconfig
 fi
 make -j"${JOBS:-$(nproc)}"
