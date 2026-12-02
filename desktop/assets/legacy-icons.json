@@ -1,44 +1,105 @@
 {
-  "sourceArchive": "Clover Splash Assets.zip",
-  "sourceDirectory": "Clover Apps/Application Icons/",
+  "status": "original uploaded assets",
   "icons": [
     {
-      "id": "com.woodsstudio.clover.splash",
-      "file": "com.woodsstudio.clover.splash.png"
+      "file": "com.woodsstudio.clover.clock.png",
+      "source": "desktop/assets/icons/Application Icons/com.woodsstudio.clover.clock.png",
+      "bytes": 960053
     },
     {
-      "id": "com.woodsstudio.clover.appstore",
-      "file": "com.woodsstudio.clover.appstore.png",
-      "originalUrl": "https://cloversplash-woodsstudio.edgeone.dev/assets/com.woodsstudio.clover.appstore.png"
+      "file": "com.woodsstudio.clover.contacts.png",
+      "source": "desktop/assets/icons/Application Icons/com.woodsstudio.clover.contacts.png",
+      "bytes": 945710
     },
     {
-      "id": "com.woodsstudio.clover.activity",
-      "file": "com.woodsstudio.clover.activity.png"
+      "file": "com.woodsstudio.clover.files.png",
+      "source": "desktop/assets/icons/Application Icons/com.woodsstudio.clover.files.png",
+      "bytes": 748736
     },
     {
-      "id": "com.woodsstudio.clover.terminal",
-      "file": "com.woodsstudio.clover.terminal.png"
+      "file": "com.woodsstudio.clover.gadgets.png",
+      "source": "desktop/assets/icons/Application Icons/com.woodsstudio.clover.gadgets.png",
+      "bytes": 935998
     },
     {
-      "id": "com.woodsstudio.clover.calendar",
-      "file": "com.woodsstudio.clover.calendar.png"
+      "file": "com.woodsstudio.clover.keys.png",
+      "source": "desktop/assets/icons/Application Icons/com.woodsstudio.clover.keys.png",
+      "bytes": 875111
     },
     {
-      "id": "com.woodsstudio.clover.screenshots",
-      "file": "com.woodsstudio.clover.screenshots.png"
+      "file": "com.woodsstudio.clover.maps.png",
+      "source": "desktop/assets/icons/Application Icons/com.woodsstudio.clover.maps.png",
+      "bytes": 809199
     },
     {
-      "id": "com.woodsstudio.clover.photos",
-      "file": "com.woodsstudio.clover.photos.png"
+      "file": "com.woodsstudio.clover.wellbeing.png",
+      "source": "desktop/assets/icons/Application Icons/com.woodsstudio.clover.wellbeing.png",
+      "bytes": 887660
     },
     {
-      "id": "com.woodsstudio.clover.finder",
-      "file": "com.woodsstudio.clover.finder.png"
+      "file": "com.woodsstudio.clover.files.bluecolour.png",
+      "source": "desktop/assets/icons/com.woodsstudio.clover.files File Colour Types/com.woodsstudio.clover.files.bluecolour.png",
+      "bytes": 963242
     },
     {
-      "id": "com.woodsstudio.clover.notes",
-      "file": "com.woodsstudio.clover.notes.png"
+      "file": "com.woodsstudio.clover.files.orangecolour.png",
+      "source": "desktop/assets/icons/com.woodsstudio.clover.files File Colour Types/com.woodsstudio.clover.files.orangecolour.png",
+      "bytes": 1210496
+    },
+    {
+      "file": "com.woodsstudio.clover.files.purplecolour.png",
+      "source": "desktop/assets/icons/com.woodsstudio.clover.files File Colour Types/com.woodsstudio.clover.files.purplecolour.png",
+      "bytes": 1021583
+    },
+    {
+      "file": "com.woodsstudio.clover.files.redcolour.png",
+      "source": "desktop/assets/icons/com.woodsstudio.clover.files File Colour Types/com.woodsstudio.clover.files.redcolour.png",
+      "bytes": 1045398
+    },
+    {
+      "file": "com.woodsstudio.clover.files.yellowcolour.png",
+      "source": "desktop/assets/icons/com.woodsstudio.clover.files File Colour Types/com.woodsstudio.clover.files.yellowcolour.png",
+      "bytes": 1448101
+    },
+    {
+      "file": "com.woodsstudio.clover.splash.png",
+      "source": "desktop/assets/icons/com.woodsstudio.clover.splash.png",
+      "bytes": 2475701
+    },
+    {
+      "file": "com.woodsstudio.clover.dashboard.dock.png",
+      "source": "desktop/assets/icons/com.woodsstudio.dashboard (The Docks Assets)/com.woodsstudio.clover.dashboard.dock.png",
+      "bytes": 387738
+    },
+    {
+      "file": "com.woodsstudio.clover.dashboard.screenshot.png",
+      "source": "desktop/assets/icons/com.woodsstudio.dashboard (The Docks Assets)/com.woodsstudio.clover.dashboard.screenshot.png",
+      "bytes": 340773
+    },
+    {
+      "file": "com.woodsstudio.clover.preferences.AboutIcon.png",
+      "source": "desktop/assets/icons/com.woodsstudio.preferences (The different settings's assets)/com.woodsstudio.clover.preferences.AboutIcon.png",
+      "bytes": 379674
+    },
+    {
+      "file": "com.woodsstudio.clover.preferences.DisplayIcon.png",
+      "source": "desktop/assets/icons/com.woodsstudio.preferences (The different settings's assets)/com.woodsstudio.clover.preferences.DisplayIcon.png",
+      "bytes": 293049
+    },
+    {
+      "file": "com.woodsstudio.clover.preferences.SystemIcon.png",
+      "source": "desktop/assets/icons/com.woodsstudio.preferences (The different settings's assets)/com.woodsstudio.clover.preferences.SystemIcon.png",
+      "bytes": 381725
+    },
+    {
+      "file": "com.woodsstudio.clover.preferences.TouchDisplayIcon.png",
+      "source": "desktop/assets/icons/com.woodsstudio.preferences (The different settings's assets)/com.woodsstudio.clover.preferences.TouchDisplayIcon.png",
+      "bytes": 430008
+    },
+    {
+      "file": "com.woodsstudio.clover.preferences.png",
+      "source": "desktop/assets/icons/com.woodsstudio.preferences (The different settings's assets)/com.woodsstudio.clover.preferences.png",
+      "bytes": 830172
     }
-  ],
-  "status": "Original PNG bytes pending recovery; no replacement artwork authorized"
+  ]
 }
