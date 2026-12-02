@@ -19,7 +19,7 @@ for item in manifest["icons"]:
     p=pathlib.Path(item["source"])
     assert p.stat().st_size == item["bytes"], p
     with p.open("rb") as f:
-        assert f.read(8)==b"\\x89PNG\\r\\n\\x1a\\n", p
+        assert f.read(8)==bytes.fromhex("89504e470d0a1a0a"), p
 assert {p.name for p in files} == {item["file"] for item in manifest["icons"]}
 cmake=pathlib.Path("desktop/CMakeLists.txt").read_text()
 for p in pathlib.Path("desktop").glob("*.qml"):
