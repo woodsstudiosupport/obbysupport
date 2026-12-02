@@ -58,13 +58,22 @@ QVariantMap SystemBridge::snapshot() const {
         volumes.append(QVariantMap{{"path",volume.rootPath()},{"total",volume.bytesTotal()},{"available",volume.bytesAvailable()}});
     }
     out["volumes"] = volumes;
+    QVariantList audio;
+    QDir sound("/sys/class/sound");
+    for (const auto &name : sound.entryList({"card*"}, QDir::Dirs)) {
+        audio.append(QVariantMap{{"name",name},{"id",readValue(sound.filePath(name)+"/id")}});
+    }
+    out["audioCards"] = audio;
+    out["sleepModes"] = readValue("/sys/power/state");
     return out;
 }
 QVariantList SystemBridge::networks() const {
     QVariantList out;
     for(const auto &n:QNetworkInterface::allInterfaces()) {
         if(n.flags().testFlag(QNetworkInterface::IsLoopBack)) continue;
-        out.append(QVariantMap{{"name",n.name()},{"up",n.flags().testFlag(QNetworkInterface::IsUp)},{"running",n.flags().testFlag(QNetworkInterface::IsRunning)}});
+        QStringList addresses;
+        for (const auto &entry : n.addressEntries()) addresses.append(entry.ip().toString());
+        out.append(QVariantMap{{"addresses",addresses},{"mtu",n.maximumTransmissionUnit()},{"name",n.name()},{"up",n.flags().testFlag(QNetworkInterface::IsUp)},{"running",n.flags().testFlag(QNetworkInterface::IsRunning)}});
     }
     return out;
 }
