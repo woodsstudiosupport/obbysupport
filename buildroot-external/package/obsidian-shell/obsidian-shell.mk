@@ -9,9 +9,7 @@ define OBSIDIAN_SHELL_INSTALL_SESSION
 	$(INSTALL) -D -m 0755 $(BR2_EXTERNAL_OBSIDIAN_PATH)/../board/obsidian/graphics/start-desktop.sh $(TARGET_DIR)/usr/bin/obsidian-session
 	$(INSTALL) -D -m 0644 $(BR2_EXTERNAL_OBSIDIAN_PATH)/../board/obsidian/graphics/weston.ini $(TARGET_DIR)/etc/obsidian/weston.ini
 	$(INSTALL) -d $(TARGET_DIR)/usr/share/obsidian/icons
-	for icon in $(BR2_EXTERNAL_OBSIDIAN_PATH)/../desktop/assets/icons/*.png; do \
-		if [ -f "$icon" ]; then $(INSTALL) -m 0644 "$icon" $(TARGET_DIR)/usr/share/obsidian/icons/; fi; \
-	done
+	find "$(BR2_EXTERNAL_OBSIDIAN_PATH)/../desktop/assets/icons" -type f -name '*.png' -exec $(INSTALL) -m 0644 -t "$(TARGET_DIR)/usr/share/obsidian/icons" {} +
 endef
 OBSIDIAN_SHELL_POST_INSTALL_TARGET_HOOKS += OBSIDIAN_SHELL_INSTALL_SESSION
 $(eval $(cmake-package))
