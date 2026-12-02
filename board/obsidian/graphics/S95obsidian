@@ -1,0 +1,20 @@
+#!/bin/sh
+# Experimental BusyBox init service; opt in via kernel command line.
+PID=/run/obsidian-launch.pid
+case "$1" in
+start)
+    grep -qw 'obsidian.graphics=1' /proc/cmdline || exit 0
+    [ -x /usr/bin/obsidian-session ] || exit 1
+    [ -c /dev/tty2 ] || exit 1
+    command -v openvt >/dev/null || exit 1
+    command -v su >/dev/null || exit 1
+    if [ -f "$PID" ]; then echo "Session already requested"; exit 1; fi
+    openvt -c 2 -s -w -- su -s /bin/sh obby -c 'exec /usr/bin/obsidian-session' >/var/log/obsidian-session.log 2>&1 &
+    echo "$!" > "$PID"
+    ;;
+stop)
+    # No process-tree termination until a proper session supervisor exists.
+    echo "Stop the graphical session from its console."
+    ;;
+*) echo "Usage: $0 start|stop"; exit 1 ;;
+esac
