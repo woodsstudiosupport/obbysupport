@@ -17,6 +17,7 @@ ApplicationWindow {
     Settings { id: preferences; property bool compactDock: false; property bool onboardingComplete: false; property string filesColour: "default"; property bool deepDark: false }
     Files { id: nativeFiles; visible: false }
     Store { id: nativeStore; visible: false }
+    AppSuite { id: nativeSuite; visible: false }
     Preferences { id: nativePreferences; visible: false; preferences: preferences }
     property var stats: ({})
     property var interfaces: []
@@ -76,6 +77,19 @@ ApplicationWindow {
                 visible: shell.panel !== "Notifications" && shell.panel !== "Monitor" && shell.panel !== "Hardware" && shell.panel !== "Services"
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#c4cbd9"
                 text: shell.panel === "System" || shell.panel === "Settings" ? "Host: " + (shell.stats.hostname || "Unavailable") + "\nKernel: " + (shell.stats.kernel || "Unavailable") + "\nMemory available: " + shell.gib(shell.stats.MemAvailable) + " / " + shell.gib(shell.stats.MemTotal) + "\nRoot storage free: " + shell.gib(shell.stats.diskAvailable) + " / " + shell.gib(shell.stats.diskTotal) + "\nNetwork interfaces: " + shell.interfaces.map(function(n) { return n.name + (n.running ? " (running)" : " (inactive)") }).join(", ") : shell.panel === "Store" ? "Browse the live Clover Store catalogue." : shell.launchStatus
+            }
+            RowLayout {
+                visible: shell.panel === "Apps"
+                Repeater {
+                    model: ["Clock","Contacts","Gadgets"]
+                    Button {
+                        required property string modelData
+                        text: modelData
+                        icon.source: "file:///usr/share/obsidian/icons/com.woodsstudio.clover." + modelData.toLowerCase() + ".png"
+                        icon.color: "transparent"
+                        onClicked: { nativeSuite.openApp(modelData); shell.panel = "" }
+                    }
+                }
             }
             Button { visible: shell.panel === "Apps"; text: "Terminal"; onClicked: shell.launchApp("terminal") }
             Button { visible: shell.panel === "Apps"; text: "Browser"; onClicked: shell.launchApp("browser") }
