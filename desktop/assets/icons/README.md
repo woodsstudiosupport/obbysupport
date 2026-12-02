@@ -1,1 +1,1 @@
-Place the original Obby PNGs here without recolouring or renaming. Buildroot installs them into /usr/share/obsidian/icons. Original artwork is not yet recovered.
+Original Obby PNGs are retained in their uploaded directories. Buildroot recursively installs PNGs by basename into /usr/share/obsidian/icons. Do not recolour or rename the source artwork.
