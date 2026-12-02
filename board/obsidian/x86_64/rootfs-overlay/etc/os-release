@@ -1,0 +1,7 @@
+NAME="Clover Splash Obsidian"
+PRETTY_NAME="Clover Splash Obsidian Developer Preview 0.1.0"
+ID=obsidian
+ID_LIKE=buildroot
+VERSION_ID="0.1.0"
+VERSION="0.1.0 Developer Preview"
+HOME_URL="https://github.com/woodsstudiosupport/obbysupport"

@@ -1,0 +1,16 @@
+name: Source checks
+on:
+  push:
+  pull_request:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate shell syntax
+        run: bash -n scripts/build.sh scripts/run-qemu.sh
+      - name: Validate required files
+        run: |
+          test -f board/obsidian/x86_64/rootfs-overlay/etc/os-release
+          test -f docs/ROADMAP.md
+          grep -q 'ID=obsidian' board/obsidian/x86_64/rootfs-overlay/etc/os-release

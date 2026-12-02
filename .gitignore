@@ -1,0 +1,7 @@
+work/
+*.iso
+*.img
+*.qcow2
+*.log
+.DS_Store
+__pycache__/
