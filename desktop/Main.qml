@@ -14,6 +14,27 @@ ApplicationWindow {
     color: "#101219"
     property string clock: Qt.formatDateTime(new Date(), "hh:mm")
     property string panel: ""
+    property bool launcherOpen: false
+    function openNative(name) {
+        launcherOpen = false
+        panel = ""
+        if (name === "Files") { nativeFiles.show(); nativeFiles.raise() }
+        else if (name === "Store") { nativeStore.show(); nativeStore.raise() }
+        else if (name === "Preferences") { nativePreferences.show(); nativePreferences.raise() }
+        else if (["Clock","Contacts","Gadgets"].indexOf(name) >= 0) nativeSuite.openApp(name)
+        else if (["Maps","Wellbeing","Keys","Screenshots"].indexOf(name) >= 0) nativeUtilities.openApp(name)
+        else launchApp(name.toLowerCase())
+    }
+    Launcher {
+        id: launcher
+        anchors.centerIn: parent
+        width: Math.min(720, shell.width - 32)
+        height: Math.min(540, shell.height - 150)
+        visible: shell.launcherOpen
+        z: 20
+        onChosen: name => shell.openNative(name)
+        onDismissed: shell.launcherOpen = false
+    }
     Settings { id: preferences; property bool compactDock: false; property bool onboardingComplete: false; property string filesColour: "default"; property bool deepDark: false }
     Files { id: nativeFiles; visible: false }
     Store { id: nativeStore; visible: false }
@@ -78,32 +99,6 @@ ApplicationWindow {
                 visible: shell.panel !== "Notifications" && shell.panel !== "Monitor" && shell.panel !== "Hardware" && shell.panel !== "Services"
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#c4cbd9"
                 text: shell.panel === "System" || shell.panel === "Settings" ? "Host: " + (shell.stats.hostname || "Unavailable") + "\nKernel: " + (shell.stats.kernel || "Unavailable") + "\nMemory available: " + shell.gib(shell.stats.MemAvailable) + " / " + shell.gib(shell.stats.MemTotal) + "\nRoot storage free: " + shell.gib(shell.stats.diskAvailable) + " / " + shell.gib(shell.stats.diskTotal) + "\nNetwork interfaces: " + shell.interfaces.map(function(n) { return n.name + (n.running ? " (running)" : " (inactive)") }).join(", ") : shell.panel === "Store" ? "Browse the live Clover Store catalogue." : shell.launchStatus
-            }
-            RowLayout {
-                visible: shell.panel === "Apps"
-                Repeater {
-                    model: ["Clock","Contacts","Gadgets"]
-                    Button {
-                        required property string modelData
-                        text: modelData
-                        icon.source: "file:///usr/share/obsidian/icons/com.woodsstudio.clover." + modelData.toLowerCase() + ".png"
-                        icon.color: "transparent"
-                        onClicked: { nativeSuite.openApp(modelData); shell.panel = "" }
-                    }
-                }
-            }
-            RowLayout {
-                visible: shell.panel === "Apps"
-                Repeater {
-                    model: ["Maps","Wellbeing","Keys","Screenshots"]
-                    Button {
-                        required property string modelData
-                        text: modelData
-                        icon.source: "file:///usr/share/obsidian/icons/com.woodsstudio.clover." + (modelData === "Screenshots" ? "dashboard.screenshot" : modelData.toLowerCase()) + ".png"
-                        icon.color: "transparent"
-                        onClicked: { nativeUtilities.openApp(modelData); shell.panel = "" }
-                    }
-                }
             }
             Button { visible: shell.panel === "Apps"; text: "Terminal"; onClicked: shell.launchApp("terminal") }
             Button { visible: shell.panel === "Apps"; text: "Browser"; onClicked: shell.launchApp("browser") }
@@ -175,7 +170,7 @@ ApplicationWindow {
                     icon.source: modelData === "Files" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.files" + (preferences.filesColour === "default" ? "" : "." + preferences.filesColour + "colour") + ".png" : modelData === "Settings" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.preferences.png" : modelData === "Apps" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.dashboard.dock.png" : ""
                     icon.width: 32; icon.height: 32
                     icon.color: "transparent"
-                    onClicked: { if (modelData === "Settings") { nativePreferences.show(); nativePreferences.raise(); shell.panel = "" } else shell.panel = shell.panel === modelData ? "" : modelData } }
+                    onClicked: { if (modelData === "Apps") { shell.launcherOpen = !shell.launcherOpen; shell.panel = "" } else if (modelData === "Settings") { nativePreferences.show(); nativePreferences.raise(); shell.panel = "" } else shell.panel = shell.panel === modelData ? "" : modelData } }
             }
         }
     }
@@ -194,6 +189,6 @@ ApplicationWindow {
             Switch { text: "Use compact dock"; checked: preferences.compactDock; onToggled: preferences.compactDock = checked }
         }
     }
-    Shortcut { sequence: "Ctrl+Space"; onActivated: shell.panel = shell.panel === "Apps" ? "" : "Apps" }
-    Shortcut { sequence: "Escape"; onActivated: shell.panel = "" }
+    Shortcut { sequence: "Ctrl+Space"; onActivated: { shell.launcherOpen = !shell.launcherOpen; shell.panel = "" } }
+    Shortcut { sequence: "Escape"; onActivated: { shell.panel = ""; shell.launcherOpen = false } }
 }
