@@ -24,12 +24,12 @@ ApplicationWindow {
         z: 21
         stats: shell.stats
         interfaces: shell.interfaces
-        preferences: preferences
-        notices: notices
+        preferences: desktopPreferences
+        notices: desktopNotices
         onDismissed: shell.controlsOpen = false
         onSettingsRequested: { shell.controlsOpen = false; shell.openNative("Preferences") }
         onMonitorRequested: { shell.controlsOpen = false; shell.panel = "Monitor" }
-        onClearRequested: notices.clear()
+        onClearRequested: desktopNotices.clear()
     }
     function openNative(name) {
         launcherOpen = false
@@ -51,19 +51,19 @@ ApplicationWindow {
         onChosen: name => shell.openNative(name)
         onDismissed: shell.launcherOpen = false
     }
-    Settings { id: preferences; property bool compactDock: false; property bool onboardingComplete: false; property string filesColour: "default"; property bool deepDark: false }
+    Settings { id: desktopPreferences; property bool compactDock: false; property bool onboardingComplete: false; property string filesColour: "default"; property bool deepDark: false }
     Files { id: nativeFiles; visible: false }
     Store { id: nativeStore; visible: false }
     AppSuite { id: nativeSuite; visible: false }
     Utilities { id: nativeUtilities; visible: false }
-    Preferences { id: nativePreferences; visible: false; preferences: preferences }
+    Preferences { id: nativePreferences; visible: false; preferences: desktopPreferences }
     property var stats: ({})
     property var interfaces: []
     property string launchStatus: ""
-    ListModel { id: notices }
+    ListModel { id: desktopNotices }
     function notify(message) {
-        notices.insert(0, {message: message, stamp: Qt.formatDateTime(new Date(), "hh:mm")})
-        if (notices.count > 50) notices.remove(50)
+        desktopNotices.insert(0, {message: message, stamp: Qt.formatDateTime(new Date(), "hh:mm")})
+        if (desktopNotices.count > 50) desktopNotices.remove(50)
     }
     function launchApp(id) {
         launchStatus = systemBridge.launch(id) ? id + " launched" : "No supported " + id + " installed"
@@ -73,7 +73,7 @@ ApplicationWindow {
         return total > 0 && available >= 0 ? Math.max(0, Math.min(1, (total - available) / total)) : 0
     }
     function refresh() { stats = systemBridge.snapshot(); interfaces = systemBridge.networks() }
-    Component.onCompleted: { refresh(); if (!preferences.onboardingComplete) welcome.open() }
+    Component.onCompleted: { refresh(); if (!desktopPreferences.onboardingComplete) welcome.open() }
     Timer { interval: 3000; running: true; repeat: true; onTriggered: shell.refresh() }
     function gib(value) { return value === undefined || value < 0 ? "Unavailable" : (value / 1073741824).toFixed(1) + " GiB" }
     Timer { interval: 1000; running: true; repeat: true; onTriggered: shell.clock = Qt.formatDateTime(new Date(), "hh:mm") }
@@ -81,7 +81,7 @@ ApplicationWindow {
         anchors.fill: parent
         gradient: Gradient {
             GradientStop { position: 0; color: "#141923" }
-            GradientStop { position: 0.55; color: preferences.deepDark ? "#101010" : "#252c42" }
+            GradientStop { position: 0.55; color: desktopPreferences.deepDark ? "#101010" : "#252c42" }
             GradientStop { position: 1; color: "#101119" }
         }
     }
@@ -94,7 +94,7 @@ ApplicationWindow {
             Label { text: "OBSIDIAN"; color: "white"; font.bold: true; font.letterSpacing: 3 }
             Item { Layout.fillWidth: true }
             Label { text: shell.clock; color: "white" }
-            Button { text: "Notifications (" + notices.count + ")"; onClicked: shell.panel = shell.panel === "Notifications" ? "" : "Notifications" }
+            Button { text: "Notifications (" + desktopNotices.count + ")"; onClicked: shell.panel = shell.panel === "Notifications" ? "" : "Notifications" }
             Button { text: "Control Centre"; onClicked: { shell.controlsOpen = !shell.controlsOpen; shell.panel = ""; shell.launcherOpen = false } }
         }
     }
@@ -120,16 +120,16 @@ ApplicationWindow {
             Button { visible: shell.panel === "Apps"; text: "Browser"; onClicked: shell.launchApp("browser") }
             Button { visible: shell.panel === "Files"; text: "Open Obsidian Files"; onClicked: { nativeFiles.show(); nativeFiles.raise(); shell.panel = "" } }
             Button { visible: shell.panel === "Store"; text: "Open Clover Store"; onClicked: { nativeStore.show(); nativeStore.raise(); shell.panel = "" } }
-            Switch { visible: shell.panel === "Settings"; text: "Compact dock"; checked: preferences.compactDock; onToggled: preferences.compactDock = checked }
+            Switch { visible: shell.panel === "Settings"; text: "Compact dock"; checked: desktopPreferences.compactDock; onToggled: desktopPreferences.compactDock = checked }
             Button { visible: shell.panel === "System" || shell.panel === "Apps"; text: "System Monitor"; onClicked: shell.panel = "Monitor" }
             Button { visible: shell.panel === "System" || shell.panel === "Settings"; text: "Hardware"; onClicked: shell.panel = "Hardware" }
             Button { visible: shell.panel === "Settings" || shell.panel === "System"; text: "Desktop services"; onClicked: shell.panel = "Services" }
-            Switch { visible: shell.panel === "Settings"; text: "Deep dark wallpaper"; checked: preferences.deepDark; onToggled: preferences.deepDark = checked }
+            Switch { visible: shell.panel === "Settings"; text: "Deep dark wallpaper"; checked: desktopPreferences.deepDark; onToggled: desktopPreferences.deepDark = checked }
             ComboBox {
                 visible: shell.panel === "Settings"
                 model: ["default","blue","orange","purple","red","yellow"]
-                currentIndex: Math.max(0, model.indexOf(preferences.filesColour))
-                onActivated: preferences.filesColour = currentText
+                currentIndex: Math.max(0, model.indexOf(desktopPreferences.filesColour))
+                onActivated: desktopPreferences.filesColour = currentText
             }
             ScrollView {
                 visible: shell.panel === "Services"
@@ -157,11 +157,11 @@ ApplicationWindow {
                 ProgressBar { Layout.fillWidth: true; value: shell.fraction(shell.stats.diskTotal, shell.stats.diskAvailable) }
                 Label { text: shell.gib(shell.stats.diskAvailable) + " available"; color: "#c4cbd9" }
             }
-            Label { visible: shell.panel === "Notifications" && notices.count === 0; text: "No notifications"; color: "#c4cbd9" }
+            Label { visible: shell.panel === "Notifications" && desktopNotices.count === 0; text: "No notifications"; color: "#c4cbd9" }
             ListView {
                 visible: shell.panel === "Notifications"
                 Layout.fillWidth: true; Layout.fillHeight: true
-                clip: true; model: notices
+                clip: true; model: desktopNotices
                 delegate: ItemDelegate {
                     required property string message
                     required property string stamp
@@ -170,20 +170,20 @@ ApplicationWindow {
                 }
                 ScrollBar.vertical: ScrollBar {}
             }
-            Button { visible: shell.panel === "Notifications" && notices.count > 0; text: "Clear all"; onClicked: notices.clear() }
+            Button { visible: shell.panel === "Notifications" && desktopNotices.count > 0; text: "Clear all"; onClicked: desktopNotices.clear() }
             Item { visible: shell.panel !== "Notifications" && shell.panel !== "Hardware" && shell.panel !== "Services"; Layout.fillHeight: true }
             Button { text: "Close"; onClicked: shell.panel = "" }
         }
     }
     Rectangle {
         anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: 20 }
-        width: Math.min(dock.implicitWidth + 32, parent.width - 32); height: preferences.compactDock ? 54 : 72; radius: 24; color: "#ee171a23"
+        width: Math.min(dock.implicitWidth + 32, parent.width - 32); height: desktopPreferences.compactDock ? 54 : 72; radius: 24; color: "#ee171a23"
         RowLayout {
             id: dock; anchors.centerIn: parent; spacing: 8
             Repeater {
                 model: ["Apps", "Files", "Store", "Settings"]
                 Button { required property string modelData; text: modelData
-                    icon.source: modelData === "Files" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.files" + (preferences.filesColour === "default" ? "" : "." + preferences.filesColour + "colour") + ".png" : modelData === "Settings" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.preferences.png" : modelData === "Apps" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.dashboard.dock.png" : ""
+                    icon.source: modelData === "Files" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.files" + (desktopPreferences.filesColour === "default" ? "" : "." + desktopPreferences.filesColour + "colour") + ".png" : modelData === "Settings" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.desktopPreferences.png" : modelData === "Apps" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.dashboard.dock.png" : ""
                     icon.width: 32; icon.height: 32
                     icon.color: "transparent"
                     onClicked: { if (modelData === "Apps") { shell.launcherOpen = !shell.launcherOpen; shell.panel = "" } else if (modelData === "Settings") { nativePreferences.show(); nativePreferences.raise(); shell.panel = "" } else shell.panel = shell.panel === modelData ? "" : modelData } }
@@ -198,11 +198,11 @@ ApplicationWindow {
         title: "Welcome to Obsidian"
         width: Math.min(480, shell.width - 32)
         standardButtons: Dialog.Ok
-        onAccepted: preferences.onboardingComplete = true
+        onAccepted: desktopPreferences.onboardingComplete = true
         ColumnLayout {
             width: parent.width
             Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: "Clover Splash Obsidian 0.9.0 is a developer preview. Explore Files, Clover Store and system settings. Installation and security enforcement are not ready." }
-            Switch { text: "Use compact dock"; checked: preferences.compactDock; onToggled: preferences.compactDock = checked }
+            Switch { text: "Use compact dock"; checked: desktopPreferences.compactDock; onToggled: desktopPreferences.compactDock = checked }
         }
     }
     Shortcut { sequence: "Ctrl+Space"; onActivated: { shell.launcherOpen = !shell.launcherOpen; shell.panel = "" } }
