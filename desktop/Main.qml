@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
+import QtCore
 
 ApplicationWindow {
     id: shell
@@ -13,6 +14,8 @@ ApplicationWindow {
     color: "#101219"
     property string clock: Qt.formatDateTime(new Date(), "hh:mm")
     property string panel: ""
+    Settings { id: preferences; property bool compactDock: false }
+    Files { id: nativeFiles; visible: false }
     property var stats: ({})
     property var interfaces: []
     property string launchStatus: ""
@@ -59,14 +62,15 @@ ApplicationWindow {
             }
             Button { visible: shell.panel === "Apps"; text: "Terminal"; onClicked: shell.launchStatus = systemBridge.launch("terminal") ? "Terminal launched" : "No supported terminal installed" }
             Button { visible: shell.panel === "Apps"; text: "Browser"; onClicked: shell.launchStatus = systemBridge.launch("browser") ? "Browser launched" : "No supported browser installed" }
-            Button { visible: shell.panel === "Files"; text: "Open file manager"; onClicked: shell.launchStatus = systemBridge.launch("files") ? "File manager launched" : "No supported file manager installed" }
+            Button { visible: shell.panel === "Files"; text: "Open Obsidian Files"; onClicked: { nativeFiles.show(); nativeFiles.raise(); shell.panel = "" } }
+            Switch { visible: shell.panel === "Settings"; text: "Compact dock"; checked: preferences.compactDock; onToggled: preferences.compactDock = checked }
             Item { Layout.fillHeight: true }
             Button { text: "Close"; onClicked: shell.panel = "" }
         }
     }
     Rectangle {
         anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: 20 }
-        width: Math.min(dock.implicitWidth + 32, parent.width - 32); height: 72; radius: 24; color: "#ee171a23"
+        width: Math.min(dock.implicitWidth + 32, parent.width - 32); height: preferences.compactDock ? 54 : 72; radius: 24; color: "#ee171a23"
         RowLayout {
             id: dock; anchors.centerIn: parent; spacing: 8
             Repeater {
