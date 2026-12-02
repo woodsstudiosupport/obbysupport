@@ -13,19 +13,28 @@ if [ ! -f "$SOURCE/Makefile" ]; then
   mkdir -p "$SOURCE"
   tar -xJf "$ARCHIVE" -C "$SOURCE" --strip-components=1
 fi
+PROFILE="${PROFILE:-console}"
+case "$PROFILE" in console|graphics) ;; *) echo "Unknown profile: $PROFILE" >&2; exit 1;; esac
+OUT="$WORK/output-$PROFILE"
+mkdir -p "$OUT"
 cd "$SOURCE"
-if [ ! -f .config ]; then
-  make qemu_x86_64_defconfig
+brmake() { make O="$OUT" BR2_EXTERNAL="$ROOT/buildroot-external" "$@"; }
+if [ ! -f "$OUT/.config" ]; then
+  brmake qemu_x86_64_defconfig
   # Override upstream QEMU defaults without depending on nonstandard config tools.
   sed -i -e '/^BR2_TARGET_GENERIC_HOSTNAME=/d' \
          -e '/^BR2_TARGET_GENERIC_ISSUE=/d' \
-         -e '/^BR2_ROOTFS_OVERLAY=/d' .config
+         -e '/^BR2_ROOTFS_OVERLAY=/d' "$OUT/.config"
   {
     printf 'BR2_TARGET_GENERIC_HOSTNAME="obsidian"\n'
-    printf 'BR2_TARGET_GENERIC_ISSUE="Clover Splash Obsidian Developer Preview 0.1.0"\n'
+    printf 'BR2_TARGET_GENERIC_ISSUE="Clover Splash Obsidian Developer Preview 0.9.0"\n'
     printf 'BR2_ROOTFS_OVERLAY="%s"\n' "$ROOT/board/obsidian/x86_64/rootfs-overlay"
-  } >> .config
-  make olddefconfig
+  } >> "$OUT/.config"
+  if [ "$PROFILE" = graphics ]; then
+    cat "$ROOT/buildroot-external/configs/graphics.fragment" >> "$OUT/.config"
+  fi
+  brmake olddefconfig
 fi
-make -j"${JOBS:-$(nproc)}"
-echo "Images: $SOURCE/output/images"
+brmake -j"${JOBS:-$(nproc)}"
+if [ "$PROFILE" = graphics ] && [ ! -x "$OUT/target/usr/bin/obsidian-shell" ]; then echo "Graphical shell missing from target" >&2; exit 1; fi
+echo "Images: $OUT/images"
