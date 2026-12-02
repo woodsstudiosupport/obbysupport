@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "status": "design-only",
+  "default": "deny",
+  "operations": {
+    "system.read": "unprivileged",
+    "update.verify": "unprivileged",
+    "update.install": "privileged-service-required",
+    "power.shutdown": "privileged-service-required",
+    "network.configure": "privileged-service-required",
+    "storage.format": "privileged-service-required"
+  }
+}
