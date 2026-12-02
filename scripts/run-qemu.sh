@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-IMAGES="$ROOT/work/buildroot/output/images"
+IMAGES="$ROOT/work/output-console/images"
 for file in bzImage rootfs.ext2; do
   [ -f "$IMAGES/$file" ] || { echo "Missing $file: run ./scripts/build.sh first"; exit 1; }
 done
