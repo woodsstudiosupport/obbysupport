@@ -12,7 +12,7 @@ cp "$IMAGES/bzImage" "$IMAGES/rootfs.cpio.gz" "$STAGE/boot/"
 cat > "$STAGE/boot/grub/grub.cfg" <<'EOF'
 set timeout=5
 menuentry "Obsidian experimental live console" {
-    linux /boot/bzImage rdinit=/sbin/init console=tty0
+    linux /boot/bzImage rdinit=/sbin/init console=tty0 console=ttyS0,115200
     initrd /boot/rootfs.cpio.gz
 }
 menuentry "Obsidian experimental graphical session" {
