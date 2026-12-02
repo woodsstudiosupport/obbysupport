@@ -1,0 +1,53 @@
+name: Obsidian preview release
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/preview-release.yml'
+permissions:
+  contents: write
+concurrency:
+  group: obsidian-preview
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Host dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential git wget cpio unzip rsync bc file libncurses-dev bison flex libssl-dev python3 qemu-system-x86 grub-pc-bin grub-efi-amd64-bin xorriso mtools ovmf
+      - name: Source checks
+        run: bash scripts/check-release.sh
+      - name: Build graphics system
+        run: PROFILE=graphics JOBS=2 bash scripts/build.sh
+      - name: Package preview
+        run: |
+          bash scripts/package-preview.sh
+          bash scripts/package-uefi-iso.sh
+      - name: Verify UEFI console boot
+        run: |
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/obby-vars.fd
+          set +e
+          timeout 180 qemu-system-x86_64 -machine q35 -m 6144 -smp 2 -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/obby-vars.fd -cdrom work/releases/obsidian-0.9.0-experimental-live.iso -boot d -display none -serial stdio > boot.log 2>&1
+          rc=$?
+          set -e
+          test "$rc" = 124
+          grep -F 'obsidian login:' boot.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boot-log
+          path: boot.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experimental-preview
+          path: work/releases/*
+      - name: Publish experimental prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v0.9.0-preview-${GITHUB_RUN_ID}"
+          gh release create "$tag" work/releases/* --target "$(git rev-parse HEAD)" --prerelease --title "Obsidian 0.9.0 experimental preview" --notes "UEFI console smoke test passed. Graphical session, installer and physical hardware are not verified. Live media only."
