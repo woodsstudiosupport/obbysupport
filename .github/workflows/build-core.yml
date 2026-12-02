@@ -50,7 +50,7 @@ jobs:
         with:
           name: obsidian-core-x86_64
           path: |
-            work/buildroot/output/images/bzImage
-            work/buildroot/output/images/rootfs.ext2
+            work/output-console/images/bzImage
+            work/output-console/images/rootfs.ext2
           if-no-files-found: error
           retention-days: 7
