@@ -85,3 +85,34 @@ bool SystemBridge::launch(const QString &id) {
     }
     return false;
 }
+
+#include <QFileInfo>
+QString SystemBridge::fileAction(const QString &action, const QUrl &source, const QUrl &destination, const QString &name) {
+    if (!source.isLocalFile()) return "Select a local file or folder.";
+    const QString src = source.toLocalFile();
+    QFileInfo info(src);
+    if (action == "delete") {
+        if (info.isSymLink() || info.isFile()) return QFile::remove(src) ? QString() : "Could not delete file.";
+        if (info.isDir() && src != "/" && QDir().rmdir(src)) return {};
+        return "Only empty folders can be deleted.";
+    }
+    if (action == "copy" || action == "move") {
+        if (!destination.isLocalFile() || !QFileInfo(destination.toLocalFile()).isDir() || !info.isFile() || info.isSymLink()) return "Select a regular file and destination folder.";
+        const QString target = QDir(destination.toLocalFile()).filePath(info.fileName());
+        if (QFileInfo::exists(target) || QFileInfo(target).isSymLink()) return "Destination already exists.";
+        bool ok = action == "copy" ? QFile::copy(src,target) : QFile::rename(src,target);
+        return ok ? QString() : "Operation failed.";
+    }
+    if (name.isEmpty() || name == "." || name == ".." || name.contains('/') || name.contains(QChar(0))) return "Invalid name.";
+    if (action == "folder") return QDir(src).mkdir(name) ? QString() : "Could not create folder.";
+    if (action == "file") {
+        QFile file(QDir(src).filePath(name));
+        return file.open(QIODevice::WriteOnly | QIODevice::NewOnly) ? QString() : "Could not create file.";
+    }
+    if (action == "rename" && src != "/") {
+        const QString target = info.dir().filePath(name);
+        if (QFileInfo::exists(target) || QFileInfo(target).isSymLink()) return "Name already exists.";
+        return QDir().rename(src,target) ? QString() : "Could not rename.";
+    }
+    return "Unsupported operation.";
+}
