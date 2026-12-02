@@ -1,16 +1,24 @@
 name: Source checks
 on:
   push:
-  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
       - name: Validate shell syntax
-        run: bash -n scripts/build.sh scripts/run-qemu.sh
+        run: |
+          bash -n scripts/build.sh
+          bash -n scripts/run-qemu.sh
       - name: Validate required files
         run: |
           test -f board/obsidian/x86_64/rootfs-overlay/etc/os-release
           test -f docs/ROADMAP.md
-          grep -q 'ID=obsidian' board/obsidian/x86_64/rootfs-overlay/etc/os-release
+          grep -q '^ID=obsidian$' board/obsidian/x86_64/rootfs-overlay/etc/os-release
