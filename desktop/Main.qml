@@ -13,6 +13,13 @@ ApplicationWindow {
     color: "#101219"
     property string clock: Qt.formatDateTime(new Date(), "hh:mm")
     property string panel: ""
+    property var stats: ({})
+    property var interfaces: []
+    property string launchStatus: ""
+    function refresh() { stats = systemBridge.snapshot(); interfaces = systemBridge.networks() }
+    Component.onCompleted: refresh()
+    Timer { interval: 3000; running: true; repeat: true; onTriggered: shell.refresh() }
+    function gib(value) { return value === undefined || value < 0 ? "Unavailable" : (value / 1073741824).toFixed(1) + " GiB" }
     Timer { interval: 1000; running: true; repeat: true; onTriggered: shell.clock = Qt.formatDateTime(new Date(), "hh:mm") }
     Rectangle {
         anchors.fill: parent
@@ -48,8 +55,11 @@ ApplicationWindow {
             Label { text: shell.panel; color: "white"; font.pixelSize: 26 }
             Label {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#c4cbd9"
-                text: shell.panel === "System" ? "Obsidian 0.2.0 shell prototype. Hardware controls are not connected yet." : "This application is not integrated yet."
+                text: shell.panel === "System" || shell.panel === "Settings" ? "Host: " + (shell.stats.hostname || "Unavailable") + "\nKernel: " + (shell.stats.kernel || "Unavailable") + "\nMemory available: " + shell.gib(shell.stats.MemAvailable) + " / " + shell.gib(shell.stats.MemTotal) + "\nRoot storage free: " + shell.gib(shell.stats.diskAvailable) + " / " + shell.gib(shell.stats.diskTotal) + "\nNetwork interfaces: " + shell.interfaces.map(function(n) { return n.name + (n.running ? " (running)" : " (inactive)") }).join(", ") : shell.panel === "Store" ? "Clover Store integration pending." : shell.launchStatus
             }
+            Button { visible: shell.panel === "Apps"; text: "Terminal"; onClicked: shell.launchStatus = systemBridge.launch("terminal") ? "Terminal launched" : "No supported terminal installed" }
+            Button { visible: shell.panel === "Apps"; text: "Browser"; onClicked: shell.launchStatus = systemBridge.launch("browser") ? "Browser launched" : "No supported browser installed" }
+            Button { visible: shell.panel === "Files"; text: "Open file manager"; onClicked: shell.launchStatus = systemBridge.launch("files") ? "File manager launched" : "No supported file manager installed" }
             Item { Layout.fillHeight: true }
             Button { text: "Close"; onClicked: shell.panel = "" }
         }
