@@ -9,10 +9,12 @@ jobs:
   validate:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          persist-credentials: false
+      - name: Checkout SHA256 repository
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin https://github.com/woodsstudiosupport/obbysupport.git
+          git fetch --depth=1 origin refs/heads/main
+          git checkout --detach FETCH_HEAD
       - name: Validate shell syntax
         run: |
           bash -n scripts/build.sh
