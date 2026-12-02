@@ -1,0 +1,44 @@
+{
+  "sourceArchive": "Clover Splash Assets.zip",
+  "sourceDirectory": "Clover Apps/Application Icons/",
+  "icons": [
+    {
+      "id": "com.woodsstudio.clover.splash",
+      "file": "com.woodsstudio.clover.splash.png"
+    },
+    {
+      "id": "com.woodsstudio.clover.appstore",
+      "file": "com.woodsstudio.clover.appstore.png",
+      "originalUrl": "https://cloversplash-woodsstudio.edgeone.dev/assets/com.woodsstudio.clover.appstore.png"
+    },
+    {
+      "id": "com.woodsstudio.clover.activity",
+      "file": "com.woodsstudio.clover.activity.png"
+    },
+    {
+      "id": "com.woodsstudio.clover.terminal",
+      "file": "com.woodsstudio.clover.terminal.png"
+    },
+    {
+      "id": "com.woodsstudio.clover.calendar",
+      "file": "com.woodsstudio.clover.calendar.png"
+    },
+    {
+      "id": "com.woodsstudio.clover.screenshots",
+      "file": "com.woodsstudio.clover.screenshots.png"
+    },
+    {
+      "id": "com.woodsstudio.clover.photos",
+      "file": "com.woodsstudio.clover.photos.png"
+    },
+    {
+      "id": "com.woodsstudio.clover.finder",
+      "file": "com.woodsstudio.clover.finder.png"
+    },
+    {
+      "id": "com.woodsstudio.clover.notes",
+      "file": "com.woodsstudio.clover.notes.png"
+    }
+  ],
+  "status": "Original PNG bytes pending recovery; no replacement artwork authorized"
+}
