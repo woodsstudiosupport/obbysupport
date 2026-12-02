@@ -1,0 +1,1 @@
+source "$BR2_EXTERNAL_OBSIDIAN_PATH/package/obsidian-shell/Config.in"
