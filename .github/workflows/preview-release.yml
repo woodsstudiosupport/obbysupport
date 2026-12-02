@@ -14,9 +14,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Checkout SHA256 repository
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin https://github.com/woodsstudiosupport/obbysupport.git
+          git fetch --depth=1 origin refs/heads/main
+          git checkout --detach FETCH_HEAD
       - name: Host dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential git wget cpio unzip rsync bc file libncurses-dev bison flex libssl-dev python3 qemu-system-x86 grub-pc-bin grub-efi-amd64-bin xorriso mtools ovmf
       - name: Source checks
