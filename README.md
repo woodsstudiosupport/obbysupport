@@ -8,7 +8,7 @@ Clover Splash Obsidian is a Linux-based operating system under development. This
 
 **Developer preview — not yet a tested bootable release.** Do not install on a production disk. The initial target is a QEMU virtual machine.
 
-- Linux system: Buildroot, pinned to **2026.08.2**
+- Linux system: Buildroot, pinned to **2026.05.1**
 - Initial build target: x86-64 virtual machine (BIOS/QEMU baseline)
 - Later targets: UEFI, native Qt6/QML E3 desktop, Wayland, Clover Store, encryption and A/B recovery
 - Build artifacts are generated locally; this repository does **not** contain a precompiled ISO.
@@ -25,13 +25,13 @@ sudo apt-get install -y build-essential git wget curl cpio unzip rsync file bc b
 Then build:
 
 ```bash
-./scripts/build.sh
+bash scripts/build.sh
 ```
 
 Outputs appear in `work/buildroot/output/images/`. The first milestone is a serial-console boot to the Obsidian login prompt, **not** the final graphics shell. To test in QEMU after building:
 
 ```bash
-./scripts/run-qemu.sh
+bash scripts/run-qemu.sh
 ```
 
 See `docs/ROADMAP.md` for the implementation plan and honest completion criteria.
