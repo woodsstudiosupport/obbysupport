@@ -16,6 +16,7 @@ ApplicationWindow {
     property string panel: ""
     Settings { id: preferences; property bool compactDock: false }
     Files { id: nativeFiles; visible: false }
+    Store { id: nativeStore; visible: false }
     property var stats: ({})
     property var interfaces: []
     property string launchStatus: ""
@@ -72,11 +73,12 @@ ApplicationWindow {
             Label {
                 visible: shell.panel !== "Notifications" && shell.panel !== "Monitor"
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#c4cbd9"
-                text: shell.panel === "System" || shell.panel === "Settings" ? "Host: " + (shell.stats.hostname || "Unavailable") + "\nKernel: " + (shell.stats.kernel || "Unavailable") + "\nMemory available: " + shell.gib(shell.stats.MemAvailable) + " / " + shell.gib(shell.stats.MemTotal) + "\nRoot storage free: " + shell.gib(shell.stats.diskAvailable) + " / " + shell.gib(shell.stats.diskTotal) + "\nNetwork interfaces: " + shell.interfaces.map(function(n) { return n.name + (n.running ? " (running)" : " (inactive)") }).join(", ") : shell.panel === "Store" ? "Clover Store integration pending." : shell.launchStatus
+                text: shell.panel === "System" || shell.panel === "Settings" ? "Host: " + (shell.stats.hostname || "Unavailable") + "\nKernel: " + (shell.stats.kernel || "Unavailable") + "\nMemory available: " + shell.gib(shell.stats.MemAvailable) + " / " + shell.gib(shell.stats.MemTotal) + "\nRoot storage free: " + shell.gib(shell.stats.diskAvailable) + " / " + shell.gib(shell.stats.diskTotal) + "\nNetwork interfaces: " + shell.interfaces.map(function(n) { return n.name + (n.running ? " (running)" : " (inactive)") }).join(", ") : shell.panel === "Store" ? "Browse the live Clover Store catalogue." : shell.launchStatus
             }
             Button { visible: shell.panel === "Apps"; text: "Terminal"; onClicked: shell.launchApp("terminal") }
             Button { visible: shell.panel === "Apps"; text: "Browser"; onClicked: shell.launchApp("browser") }
             Button { visible: shell.panel === "Files"; text: "Open Obsidian Files"; onClicked: { nativeFiles.show(); nativeFiles.raise(); shell.panel = "" } }
+            Button { visible: shell.panel === "Store"; text: "Open Clover Store"; onClicked: { nativeStore.show(); nativeStore.raise(); shell.panel = "" } }
             Switch { visible: shell.panel === "Settings"; text: "Compact dock"; checked: preferences.compactDock; onToggled: preferences.compactDock = checked }
             Button { visible: shell.panel === "System" || shell.panel === "Apps"; text: "System Monitor"; onClicked: shell.panel = "Monitor" }
             ColumnLayout {
