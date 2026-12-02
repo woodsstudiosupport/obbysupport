@@ -19,6 +19,18 @@ ApplicationWindow {
     property var stats: ({})
     property var interfaces: []
     property string launchStatus: ""
+    ListModel { id: notices }
+    function notify(message) {
+        notices.insert(0, {message: message, stamp: Qt.formatDateTime(new Date(), "hh:mm")})
+        if (notices.count > 50) notices.remove(50)
+    }
+    function launchApp(id) {
+        launchStatus = systemBridge.launch(id) ? id + " launched" : "No supported " + id + " installed"
+        notify(launchStatus)
+    }
+    function fraction(total, available) {
+        return total > 0 && available >= 0 ? Math.max(0, Math.min(1, (total - available) / total)) : 0
+    }
     function refresh() { stats = systemBridge.snapshot(); interfaces = systemBridge.networks() }
     Component.onCompleted: refresh()
     Timer { interval: 3000; running: true; repeat: true; onTriggered: shell.refresh() }
@@ -40,6 +52,7 @@ ApplicationWindow {
             Label { text: "OBSIDIAN"; color: "white"; font.bold: true; font.letterSpacing: 3 }
             Item { Layout.fillWidth: true }
             Label { text: shell.clock; color: "white" }
+            Button { text: "Notifications (" + notices.count + ")"; onClicked: shell.panel = shell.panel === "Notifications" ? "" : "Notifications" }
             Button { text: "System"; onClicked: shell.panel = shell.panel === "System" ? "" : "System" }
         }
     }
@@ -52,19 +65,45 @@ ApplicationWindow {
     Rectangle {
         visible: shell.panel !== ""
         anchors { right: parent.right; top: parent.top; margins: 24; topMargin: 80 }
-        width: Math.min(380, parent.width - 48); height: 320; radius: 22; color: "#f0202430"
+        width: Math.min(380, parent.width - 48); height: Math.min(420, parent.height - 180); radius: 22; color: "#f0202430"
         ColumnLayout {
             anchors.fill: parent; anchors.margins: 24
             Label { text: shell.panel; color: "white"; font.pixelSize: 26 }
             Label {
+                visible: shell.panel !== "Notifications" && shell.panel !== "Monitor"
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#c4cbd9"
                 text: shell.panel === "System" || shell.panel === "Settings" ? "Host: " + (shell.stats.hostname || "Unavailable") + "\nKernel: " + (shell.stats.kernel || "Unavailable") + "\nMemory available: " + shell.gib(shell.stats.MemAvailable) + " / " + shell.gib(shell.stats.MemTotal) + "\nRoot storage free: " + shell.gib(shell.stats.diskAvailable) + " / " + shell.gib(shell.stats.diskTotal) + "\nNetwork interfaces: " + shell.interfaces.map(function(n) { return n.name + (n.running ? " (running)" : " (inactive)") }).join(", ") : shell.panel === "Store" ? "Clover Store integration pending." : shell.launchStatus
             }
-            Button { visible: shell.panel === "Apps"; text: "Terminal"; onClicked: shell.launchStatus = systemBridge.launch("terminal") ? "Terminal launched" : "No supported terminal installed" }
-            Button { visible: shell.panel === "Apps"; text: "Browser"; onClicked: shell.launchStatus = systemBridge.launch("browser") ? "Browser launched" : "No supported browser installed" }
+            Button { visible: shell.panel === "Apps"; text: "Terminal"; onClicked: shell.launchApp("terminal") }
+            Button { visible: shell.panel === "Apps"; text: "Browser"; onClicked: shell.launchApp("browser") }
             Button { visible: shell.panel === "Files"; text: "Open Obsidian Files"; onClicked: { nativeFiles.show(); nativeFiles.raise(); shell.panel = "" } }
             Switch { visible: shell.panel === "Settings"; text: "Compact dock"; checked: preferences.compactDock; onToggled: preferences.compactDock = checked }
-            Item { Layout.fillHeight: true }
+            Button { visible: shell.panel === "System" || shell.panel === "Apps"; text: "System Monitor"; onClicked: shell.panel = "Monitor" }
+            ColumnLayout {
+                visible: shell.panel === "Monitor"
+                Layout.fillWidth: true
+                Label { text: "Memory used"; color: "white" }
+                ProgressBar { Layout.fillWidth: true; value: shell.fraction(shell.stats.MemTotal, shell.stats.MemAvailable) }
+                Label { text: shell.gib(shell.stats.MemAvailable) + " available"; color: "#c4cbd9" }
+                Label { text: "Root filesystem used"; color: "white" }
+                ProgressBar { Layout.fillWidth: true; value: shell.fraction(shell.stats.diskTotal, shell.stats.diskAvailable) }
+                Label { text: shell.gib(shell.stats.diskAvailable) + " available"; color: "#c4cbd9" }
+            }
+            Label { visible: shell.panel === "Notifications" && notices.count === 0; text: "No notifications"; color: "#c4cbd9" }
+            ListView {
+                visible: shell.panel === "Notifications"
+                Layout.fillWidth: true; Layout.fillHeight: true
+                clip: true; model: notices
+                delegate: ItemDelegate {
+                    required property string message
+                    required property string stamp
+                    width: ListView.view.width
+                    text: stamp + "  " + message
+                }
+                ScrollBar.vertical: ScrollBar {}
+            }
+            Button { visible: shell.panel === "Notifications" && notices.count > 0; text: "Clear all"; onClicked: notices.clear() }
+            Item { visible: shell.panel !== "Notifications"; Layout.fillHeight: true }
             Button { text: "Close"; onClicked: shell.panel = "" }
         }
     }
@@ -79,5 +118,6 @@ ApplicationWindow {
             }
         }
     }
+    Shortcut { sequence: "Ctrl+Space"; onActivated: shell.panel = shell.panel === "Apps" ? "" : "Apps" }
     Shortcut { sequence: "Escape"; onActivated: shell.panel = "" }
 }
