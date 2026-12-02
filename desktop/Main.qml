@@ -125,7 +125,10 @@ ApplicationWindow {
             id: dock; anchors.centerIn: parent; spacing: 8
             Repeater {
                 model: ["Apps", "Files", "Store", "Settings"]
-                Button { required property string modelData; text: modelData; onClicked: shell.panel = shell.panel === modelData ? "" : modelData }
+                Button { required property string modelData; text: modelData
+                    icon.source: modelData === "Files" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.finder.png" : modelData === "Store" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.appstore.png" : ""
+                    icon.color: "transparent"
+                    onClicked: shell.panel = shell.panel === modelData ? "" : modelData }
             }
         }
     }
