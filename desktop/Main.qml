@@ -18,6 +18,7 @@ ApplicationWindow {
     Files { id: nativeFiles; visible: false }
     Store { id: nativeStore; visible: false }
     AppSuite { id: nativeSuite; visible: false }
+    Utilities { id: nativeUtilities; visible: false }
     Preferences { id: nativePreferences; visible: false; preferences: preferences }
     property var stats: ({})
     property var interfaces: []
@@ -88,6 +89,19 @@ ApplicationWindow {
                         icon.source: "file:///usr/share/obsidian/icons/com.woodsstudio.clover." + modelData.toLowerCase() + ".png"
                         icon.color: "transparent"
                         onClicked: { nativeSuite.openApp(modelData); shell.panel = "" }
+                    }
+                }
+            }
+            RowLayout {
+                visible: shell.panel === "Apps"
+                Repeater {
+                    model: ["Maps","Wellbeing","Keys","Screenshots"]
+                    Button {
+                        required property string modelData
+                        text: modelData
+                        icon.source: "file:///usr/share/obsidian/icons/com.woodsstudio.clover." + (modelData === "Screenshots" ? "dashboard.screenshot" : modelData.toLowerCase()) + ".png"
+                        icon.color: "transparent"
+                        onClicked: { nativeUtilities.openApp(modelData); shell.panel = "" }
                     }
                 }
             }
