@@ -15,6 +15,22 @@ ApplicationWindow {
     property string clock: Qt.formatDateTime(new Date(), "hh:mm")
     property string panel: ""
     property bool launcherOpen: false
+    property bool controlsOpen: false
+    ControlCentre {
+        anchors { top: parent.top; right: parent.right; topMargin: 76; rightMargin: 16 }
+        width: Math.min(420, shell.width - 32)
+        height: Math.min(620, shell.height - 160)
+        visible: shell.controlsOpen
+        z: 21
+        stats: shell.stats
+        interfaces: shell.interfaces
+        preferences: preferences
+        notices: notices
+        onDismissed: shell.controlsOpen = false
+        onSettingsRequested: { shell.controlsOpen = false; shell.openNative("Preferences") }
+        onMonitorRequested: { shell.controlsOpen = false; shell.panel = "Monitor" }
+        onClearRequested: notices.clear()
+    }
     function openNative(name) {
         launcherOpen = false
         panel = ""
@@ -79,7 +95,7 @@ ApplicationWindow {
             Item { Layout.fillWidth: true }
             Label { text: shell.clock; color: "white" }
             Button { text: "Notifications (" + notices.count + ")"; onClicked: shell.panel = shell.panel === "Notifications" ? "" : "Notifications" }
-            Button { text: "System"; onClicked: shell.panel = shell.panel === "System" ? "" : "System" }
+            Button { text: "Control Centre"; onClicked: { shell.controlsOpen = !shell.controlsOpen; shell.panel = ""; shell.launcherOpen = false } }
         }
     }
     Column {
@@ -190,5 +206,5 @@ ApplicationWindow {
         }
     }
     Shortcut { sequence: "Ctrl+Space"; onActivated: { shell.launcherOpen = !shell.launcherOpen; shell.panel = "" } }
-    Shortcut { sequence: "Escape"; onActivated: { shell.panel = ""; shell.launcherOpen = false } }
+    Shortcut { sequence: "Escape"; onActivated: { shell.panel = ""; shell.launcherOpen = false; shell.controlsOpen = false } }
 }
