@@ -17,6 +17,7 @@ ApplicationWindow {
     Settings { id: preferences; property bool compactDock: false; property bool onboardingComplete: false; property string filesColour: "default"; property bool deepDark: false }
     Files { id: nativeFiles; visible: false }
     Store { id: nativeStore; visible: false }
+    Preferences { id: nativePreferences; visible: false; preferences: preferences }
     property var stats: ({})
     property var interfaces: []
     property string launchStatus: ""
@@ -146,7 +147,7 @@ ApplicationWindow {
                     icon.source: modelData === "Files" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.files" + (preferences.filesColour === "default" ? "" : "." + preferences.filesColour + "colour") + ".png" : modelData === "Settings" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.preferences.png" : modelData === "Apps" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.dashboard.dock.png" : ""
                     icon.width: 32; icon.height: 32
                     icon.color: "transparent"
-                    onClicked: shell.panel = shell.panel === modelData ? "" : modelData }
+                    onClicked: { if (modelData === "Settings") { nativePreferences.show(); nativePreferences.raise(); shell.panel = "" } else shell.panel = shell.panel === modelData ? "" : modelData } }
             }
         }
     }
