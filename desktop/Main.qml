@@ -14,7 +14,7 @@ ApplicationWindow {
     color: "#101219"
     property string clock: Qt.formatDateTime(new Date(), "hh:mm")
     property string panel: ""
-    Settings { id: preferences; property bool compactDock: false; property bool onboardingComplete: false }
+    Settings { id: preferences; property bool compactDock: false; property bool onboardingComplete: false; property string filesColour: "default"; property bool deepDark: false }
     Files { id: nativeFiles; visible: false }
     Store { id: nativeStore; visible: false }
     property var stats: ({})
@@ -41,7 +41,7 @@ ApplicationWindow {
         anchors.fill: parent
         gradient: Gradient {
             GradientStop { position: 0; color: "#141923" }
-            GradientStop { position: 0.55; color: "#252c42" }
+            GradientStop { position: 0.55; color: preferences.deepDark ? "#101010" : "#252c42" }
             GradientStop { position: 1; color: "#101119" }
         }
     }
@@ -72,7 +72,7 @@ ApplicationWindow {
             anchors.fill: parent; anchors.margins: 24
             Label { text: shell.panel; color: "white"; font.pixelSize: 26 }
             Label {
-                visible: shell.panel !== "Notifications" && shell.panel !== "Monitor" && shell.panel !== "Hardware"
+                visible: shell.panel !== "Notifications" && shell.panel !== "Monitor" && shell.panel !== "Hardware" && shell.panel !== "Services"
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#c4cbd9"
                 text: shell.panel === "System" || shell.panel === "Settings" ? "Host: " + (shell.stats.hostname || "Unavailable") + "\nKernel: " + (shell.stats.kernel || "Unavailable") + "\nMemory available: " + shell.gib(shell.stats.MemAvailable) + " / " + shell.gib(shell.stats.MemTotal) + "\nRoot storage free: " + shell.gib(shell.stats.diskAvailable) + " / " + shell.gib(shell.stats.diskTotal) + "\nNetwork interfaces: " + shell.interfaces.map(function(n) { return n.name + (n.running ? " (running)" : " (inactive)") }).join(", ") : shell.panel === "Store" ? "Browse the live Clover Store catalogue." : shell.launchStatus
             }
@@ -83,6 +83,22 @@ ApplicationWindow {
             Switch { visible: shell.panel === "Settings"; text: "Compact dock"; checked: preferences.compactDock; onToggled: preferences.compactDock = checked }
             Button { visible: shell.panel === "System" || shell.panel === "Apps"; text: "System Monitor"; onClicked: shell.panel = "Monitor" }
             Button { visible: shell.panel === "System" || shell.panel === "Settings"; text: "Hardware"; onClicked: shell.panel = "Hardware" }
+            Button { visible: shell.panel === "Settings" || shell.panel === "System"; text: "Desktop services"; onClicked: shell.panel = "Services" }
+            Switch { visible: shell.panel === "Settings"; text: "Deep dark wallpaper"; checked: preferences.deepDark; onToggled: preferences.deepDark = checked }
+            ComboBox {
+                visible: shell.panel === "Settings"
+                model: ["default","blue","orange","purple","red","yellow"]
+                currentIndex: Math.max(0, model.indexOf(preferences.filesColour))
+                onActivated: preferences.filesColour = currentText
+            }
+            ScrollView {
+                visible: shell.panel === "Services"
+                Layout.fillWidth: true; Layout.fillHeight: true
+                Label {
+                    width: parent.width; wrapMode: Text.Wrap; color: "#d1d6e0"; textFormat: Text.PlainText
+                    text: "AUDIO DEVICES\n" + ((shell.stats.audioCards || []).map(a => a.name + ": " + a.id).join("\n") || "None detected") + "\n\nCONNECTIVITY\n" + (shell.interfaces.map(n => n.name + ": " + (n.running ? "Link active" : "Inactive") + "\n" + (n.addresses || []).join(", ") + "\nMTU: " + n.mtu).join("\n") || "None detected") + "\n\nKERNEL SLEEP MODES\n" + (shell.stats.sleepModes || "Unavailable")
+                }
+            }
             ScrollView {
                 visible: shell.panel === "Hardware"
                 Layout.fillWidth: true; Layout.fillHeight: true
@@ -115,7 +131,7 @@ ApplicationWindow {
                 ScrollBar.vertical: ScrollBar {}
             }
             Button { visible: shell.panel === "Notifications" && notices.count > 0; text: "Clear all"; onClicked: notices.clear() }
-            Item { visible: shell.panel !== "Notifications" && shell.panel !== "Hardware"; Layout.fillHeight: true }
+            Item { visible: shell.panel !== "Notifications" && shell.panel !== "Hardware" && shell.panel !== "Services"; Layout.fillHeight: true }
             Button { text: "Close"; onClicked: shell.panel = "" }
         }
     }
@@ -127,7 +143,7 @@ ApplicationWindow {
             Repeater {
                 model: ["Apps", "Files", "Store", "Settings"]
                 Button { required property string modelData; text: modelData
-                    icon.source: modelData === "Files" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.files.png" : modelData === "Settings" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.preferences.png" : modelData === "Apps" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.dashboard.dock.png" : ""
+                    icon.source: modelData === "Files" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.files" + (preferences.filesColour === "default" ? "" : "." + preferences.filesColour + "colour") + ".png" : modelData === "Settings" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.preferences.png" : modelData === "Apps" ? "file:///usr/share/obsidian/icons/com.woodsstudio.clover.dashboard.dock.png" : ""
                     icon.width: 32; icon.height: 32
                     icon.color: "transparent"
                     onClicked: shell.panel = shell.panel === modelData ? "" : modelData }
