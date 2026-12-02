@@ -14,7 +14,7 @@ ApplicationWindow {
     color: "#101219"
     property string clock: Qt.formatDateTime(new Date(), "hh:mm")
     property string panel: ""
-    Settings { id: preferences; property bool compactDock: false }
+    Settings { id: preferences; property bool compactDock: false; property bool onboardingComplete: false }
     Files { id: nativeFiles; visible: false }
     Store { id: nativeStore; visible: false }
     property var stats: ({})
@@ -33,7 +33,7 @@ ApplicationWindow {
         return total > 0 && available >= 0 ? Math.max(0, Math.min(1, (total - available) / total)) : 0
     }
     function refresh() { stats = systemBridge.snapshot(); interfaces = systemBridge.networks() }
-    Component.onCompleted: refresh()
+    Component.onCompleted: { refresh(); if (!preferences.onboardingComplete) welcome.open() }
     Timer { interval: 3000; running: true; repeat: true; onTriggered: shell.refresh() }
     function gib(value) { return value === undefined || value < 0 ? "Unavailable" : (value / 1073741824).toFixed(1) + " GiB" }
     Timer { interval: 1000; running: true; repeat: true; onTriggered: shell.clock = Qt.formatDateTime(new Date(), "hh:mm") }
@@ -61,7 +61,7 @@ ApplicationWindow {
         anchors.centerIn: parent; spacing: 12
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: "Clover Splash"; color: "#f3f4fa"; font.pixelSize: 48; font.weight: Font.Light }
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: "O B S I D I A N"; color: "#c2c9db"; font.pixelSize: 20 }
-        Label { anchors.horizontalCenter: parent.horizontalCenter; text: "Developer Preview · E3 Shell"; color: "#a6aec1" }
+        Label { anchors.horizontalCenter: parent.horizontalCenter; text: "Developer Preview 0.9.0 · E3 Shell"; color: "#a6aec1" }
     }
     Rectangle {
         visible: shell.panel !== ""
@@ -127,6 +127,21 @@ ApplicationWindow {
                 model: ["Apps", "Files", "Store", "Settings"]
                 Button { required property string modelData; text: modelData; onClicked: shell.panel = shell.panel === modelData ? "" : modelData }
             }
+        }
+    }
+    Dialog {
+        id: welcome
+        anchors.centerIn: parent
+        modal: true
+        closePolicy: Popup.NoAutoClose
+        title: "Welcome to Obsidian"
+        width: Math.min(480, shell.width - 32)
+        standardButtons: Dialog.Ok
+        onAccepted: preferences.onboardingComplete = true
+        ColumnLayout {
+            width: parent.width
+            Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: "Clover Splash Obsidian 0.9.0 is a developer preview. Explore Files, Clover Store and system settings. Installation and security enforcement are not ready." }
+            Switch { text: "Use compact dock"; checked: preferences.compactDock; onToggled: preferences.compactDock = checked }
         }
     }
     Shortcut { sequence: "Ctrl+Space"; onActivated: shell.panel = shell.panel === "Apps" ? "" : "Apps" }
