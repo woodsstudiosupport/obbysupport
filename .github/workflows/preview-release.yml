@@ -24,8 +24,28 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y build-essential git wget cpio unzip rsync bc file libncurses-dev bison flex libssl-dev python3 qemu-system-x86 grub-pc-bin grub-efi-amd64-bin xorriso mtools ovmf
       - name: Validate source and artwork
         run: bash scripts/check-release.sh
+      - name: Restore Buildroot downloads and compiler cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            work/buildroot/dl
+            ~/.buildroot-ccache
+          key: buildroot-2026.05.1-${{ runner.os }}-${{ hashFiles('buildroot-external/configs/*') }}
+          restore-keys: buildroot-2026.05.1-${{ runner.os }}-
       - name: Build graphics system
-        run: PROFILE=graphics JOBS=2 bash scripts/build.sh
+        run: |
+          set -o pipefail
+          PROFILE=graphics JOBS=2 bash scripts/build.sh 2>&1 | tee build.log
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics
+          path: |
+            build.log
+            work/output-graphics/.config
+          include-hidden-files: true
+          if-no-files-found: ignore
       - name: Package preview
         run: |
           bash scripts/package-preview.sh
