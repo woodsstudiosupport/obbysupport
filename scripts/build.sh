@@ -36,6 +36,11 @@ if [ ! -f "$OUT/.config" ]; then
   fi
   brmake olddefconfig
 fi
+if [ "$PROFILE" = graphics ]; then
+  for symbol in BR2_PACKAGE_QT6BASE BR2_PACKAGE_QT6BASE_GUI BR2_PACKAGE_QT6BASE_NETWORK BR2_PACKAGE_QT6DECLARATIVE BR2_PACKAGE_QT6WAYLAND BR2_PACKAGE_WESTON BR2_PACKAGE_OBSIDIAN_SHELL; do
+    grep -qx "$symbol=y" "$OUT/.config" || { echo "Graphics preflight failed: $symbol was disabled by Kconfig" >&2; exit 1; }
+  done
+fi
 brmake -j"${JOBS:-$(nproc)}"
 if [ "$PROFILE" = graphics ] && [ ! -x "$OUT/target/usr/bin/obsidian-shell" ]; then echo "Graphical shell missing from target" >&2; exit 1; fi
 echo "Images: $OUT/images"
